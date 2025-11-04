@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cours Complet JSX - Apprenez en Pratiquant</title>
+    <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4bb543;
+            --warning: #ffca2c;
+            --danger: #dc3545;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .course-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+            padding: 30px 20px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 15px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .course-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 1024px) {
+            .course-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                order: 2;
+            }
+            
+            .main-content {
+                order: 1;
+            }
+        }
+        
+        /* Navigation latérale */
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 25px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        
+        .sidebar h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light);
+        }
+        
+        .chapter-list {
+            list-style: none;
+        }
+        
+        .chapter-item {
+            margin-bottom: 10px;
+        }
+        
+        .chapter-link {
+            display: block;
+            padding: 12px 15px;
+            background: var(--light);
+            border-radius: 8px;
+            color: var(--dark);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        
+        .chapter-link:hover {
+            background: #e9ecef;
+            border-left-color: var(--accent);
+            transform: translateX(5px);
+        }
+        
+        .chapter-link.active {
+            background: var(--primary);
+            color: white;
+            border-left-color: var(--secondary);
+        }
+        
+        .progress-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: var(--light);
+            border-radius: 10px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        /* Contenu principal */
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .chapter {
+            padding: 40px;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+        
+        .chapter.active {
+            display: block;
+            opacity: 1;
+        }
+        
+        .chapter-header {
+            margin-bottom: 30px;
+        }
+        
+        .chapter-title {
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+        
+        .chapter-description {
+            font-size: 1.1rem;
+            color: #666;
+            line-height: 1.7;
+        }
+        
+        .concept-card {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 25px;
+            margin: 25px 0;
+            border-left: 5px solid var(--accent);
+        }
+        
+        .concept-card h3 {
+            color: var(--secondary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .concept-card h3:before {
+            content: "💡";
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        
+        .comment { color: #75715e; }
+        .keyword { color: #66d9ef; }
+        .string { color: #e6db74; }
+        .tag { color: #f92672; }
+        .attribute { color: #a6e22e; }
+        .function { color: #fd971f; }
+        
+        .note {
+            background: #fff9c4;
+            border-left: 4px solid var(--warning);
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .warning {
+            background: #ffeaa7;
+            border-left: 4px solid var(--danger);
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .exercise {
+            background: #d1ecf1;
+            border-left: 4px solid var(--accent);
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        .exercise h4 {
+            color: var(--secondary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .exercise h4:before {
+            content: "✍️";
+            margin-right: 10px;
+        }
+        
+        .demo-area {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+        
+        .demo-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .demo-output {
+            min-height: 200px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            background: white;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+        }
+        
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 50px;
+            padding: 30px;
+            opacity: 0.9;
+        }
+        
+        .completed {
+            color: var(--success);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        
+        .completed:before {
+            content: "✓";
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="course-container">
+        <header>
+            <h1>Cours Complet : Maîtriser JSX</h1>
+            <p class="subtitle">De débutant à expert - Apprenez la syntaxe qui révolutionne le développement React</p>
+        </header>
+        
+        <div class="course-content">
+            <!-- Navigation latérale -->
+            <div class="sidebar">
+                <h2>Plan du Cours</h2>
+                <ul class="chapter-list">
+                    <li class="chapter-item">
+                        <a href="#chapter-1" class="chapter-link active" data-chapter="1">1. Introduction à JSX</a>
+                    </li>
+                    <li class="chapter-item">
+                        <a href="#chapter-2" class="chapter-link" data-chapter="2">2. Syntaxe de Base</a>
+                    </li>
+                    <li class="chapter-item">
+                        <a href="#chapter-3" class="chapter-link" data-chapter="3">3. Expressions JavaScript</a>
+                    </li>
+                    <li class="chapter-item">
+                        <a href="#chapter-4" class="chapter-link" data-chapter="4">4. Attributs et Styles</a>
+                    </li>
+                    <li class="chapter-item">
+                        <a href="#chapter-5" class="chapter-link" data-chapter="5">5. Rendu Conditionnel</a>
+                    </li>
+                    <li class="chapter-item">
+                        <a href="#chapter-6" class="chapter-link" data-chapter="6">6. Listes et Clés</a>
+                    </li>
+                    <li class="chapter-item">
+                        <a href="#chapter-7" class="chapter-link" data-chapter="7">7. Composants et Props</a>
+                    </li>
+                    <li class="chapter-item">
+                        <a href="#chapter-8" class="chapter-link" data-chapter="8">8. Bonnes Pratiques</a>
+                    </li>
+                </ul>
+                
+                <div class="progress-container">
+                    <h3>Votre Progression</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <p><span id="progress-text">0%</span> complété</p>
+                </div>
+            </div>
+            
+            <!-- Contenu principal -->
+            <div class="main-content">
+                <!-- Chapitre 1 -->
+                <div class="chapter active" id="chapter-1">
+                    <div class="chapter-header">
+                        <h2 class="chapter-title">Chapitre 1: Introduction à JSX</h2>
+                        <p class="chapter-description">Découvrez ce qu'est JSX, pourquoi il a été créé et comment il transforme votre façon de développer des interfaces.</p>
+                    </div>
+                    
+                    <div class="concept-card">
+                        <h3>Qu'est-ce que JSX ?</h3>
+                        <p>JSX (JavaScript XML) est une extension de syntaxe pour JavaScript qui permet d'écrire du code ressemblant à du HTML directement dans vos fichiers JavaScript.</p>
+                        
+                        <div class="code-block">
+                            <span class="comment">// Ceci est du JSX :</span><br>
+                            <span class="keyword">const</span> element = &lt;<span class="tag">h1</span>&gt;Bonjour le monde!&lt;/<span class="tag">h1</span>&gt;;
+                        </div>
+                    </div>
+                    
+                    <div class="concept-card">
+                        <h3>Pourquoi utiliser JSX ?</h3>
+                        <p>JSX rend le code plus lisible et intuitif. Comparez ces deux approches :</p>
+                        
+                        <div class="code-block">
+                            <span class="comment">// Avec JSX (plus lisible)</span><br>
+                            <span class="keyword">const</span> element = (<br>
+                            &nbsp;&nbsp;&lt;<span class="tag">div</span>&gt;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="tag">h1</span>&gt;Titre&lt;/<span class="tag">h1</span>&gt;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="tag">p</span>&gt;Paragraphe de texte&lt;/<span class="tag">p</span>&gt;<br>
+                            &nbsp;&nbsp;&lt;/<span class="tag">div</span>&gt;<br>
+                            );
+                        </div>
+                        
+                        <div class="code-block">
+                            <span class="comment">// Sans JSX (moins intuitif)</span><br>
+                            <span class="keyword">const</span> element = React.createElement(<br>
+                            &nbsp;&nbsp;<span class="string">'div'</span>,<br>
+                            &nbsp;&nbsp;<span class="keyword">null</span>,<br>
+                            &nbsp;&nbsp;React.createElement(<span class="string">'h1'</span>, <span class="keyword">null</span>, <span class="string">'Titre'</span>),<br>
+                            &nbsp;&nbsp;React.createElement(<span class="string">'p'</span>, <span class="keyword">null</span>, <span class="string">'Paragraphe de texte'</span>)<br>
+                            );
+                        </div>
+                    </div>
+                    
+                    <div class="note">
+                        <strong>💡 Note importante :</strong> JSX n'est pas du HTML ! C'est du JavaScript qui est transformé en appels de fonctions React.
+                    </div>
+                    
+                    <div class="exercise">
+                        <h4>Exercice Pratique</h4>
+                        <p>Observez la démonstration ci-dessous pour voir comment JSX est transformé en JavaScript standard :</p>
+                        
+                        <div class="demo-area">
+                            <div class="demo-controls">
+                                <button onclick="showTransformation()">Voir la Transformation</button>
+                            </div>
+                            <div class="demo-output" id="transformation-demo">
+                                <p>Cliquez sur le bouton pour voir comment JSX est compilé</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="navigation">
+                        <button class="btn-secondary" disabled>Précédent</button>
+                        <button onclick="navigateToChapter(2)">Suivant : Syntaxe de Base</button>
+                    </div>
+                </div>
+                
+                <!-- Chapitre 2 -->
+                <div class="chapter" id="chapter-2">
+                    <div class="chapter-header">
+                        <h2 class="chapter-title">Chapitre 2: Syntaxe de Base</h2>
+                        <p class="chapter-description">Apprenez les règles fondamentales de la syntaxe JSX et les différences clés avec le HTML.</p>
+                    </div>
+                    
+                    <div class="concept-card">
+                        <h3>Éléments et Balises</h3>
+                        <p>En JSX, vous pouvez utiliser la plupart des balises HTML, mais avec quelques règles importantes :</p>
+                        
+                        <div class="code-block">
+                            <span class="comment">// Les balises doivent toujours être fermées</span><br>
+                            &lt;<span class="tag">div</span>&gt;...&lt;/<span class="tag">div</span>&gt; &nbsp;&nbsp;<span class="comment">// ✅ Correct</span><br>
+                            &lt;<span class="tag">br</span> /&gt; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ✅ Correct (auto-fermante)</span><br>
+                            &lt;<span class="tag">div</span>&gt; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// ❌ Incorrect (non fermée)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="concept-card">
+                        <h3>L'Élément Racine</h3>
+                        <p>Un composant JSX doit retourner un seul élément parent. Pour retourner plusieurs éléments, utilisez un fragment :</p>
+                        
+                        <div class="code-block">
+                            <span class="comment">// ❌ Incorrect : plusieurs éléments racines</span><br>
+                            <span class="keyword">return</span> (<br>
+                            &nbsp;&nbsp;&lt;<span class="tag">h1</span>&gt;Titre&lt;/<span class="tag">h1</span>&gt;<br>
+                            &nbsp;&nbsp;&lt;<span class="tag">p</span>&gt;Paragraphe&lt;/<span class="tag">p</span>&gt;<br>
+                            );<br><br>
+                            
+                            <span class="comment">// ✅ Correct : un seul élément parent</span><br>
+                            <span class="keyword">return</span> (<br>
+                            &nbsp;&nbsp;&lt;<span class="tag">div</span>&gt;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="tag">h1</span>&gt;Titre&lt;/<span class="tag">h1</span>&gt;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="tag">p</span>&gt;Paragraphe&lt;/<span class="tag">p</span>&gt;<br>
+                            &nbsp;&nbsp;&lt;/<span class="tag">div</span>&gt;<br>
+                            );<br><br>
+                            
+                            <span class="comment">// ✅ Correct : avec fragment</span><br>
+                            <span class="keyword">return</span> (<br>
+                            &nbsp;&nbsp;&lt;&gt;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="tag">h1</span>&gt;Titre&lt;/<span class="tag">h1</span>&gt;<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="tag">p</span>&gt;Paragraphe&lt;/<span class="tag">p</span>&gt;<br>
+                            &nbsp;&nbsp;&lt;/&gt;<br>
+                            );
+                        </div>
+                    </div>
+                    
+                    <div class="exercise">
+                        <h4>Pratique Guidée</h4>
+                        <p>Créez un composant qui affiche une carte de profil avec les règles JSX correctes :</p>
+                        
+                        <div class="demo-area">
+                            <div class="demo-controls">
+                                <button onclick="showProfileCard()">Afficher la Solution</button>
+                                <button onclick="tryYourself()">Essayez Vous-même</button>
+                            </div>
+                            <div class="demo-output" id="syntax-demo">
+                                <p>Votre composant profil s'affichera ici</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="navigation">
+                        <button class="btn-secondary" onclick="navigateToChapter(1)">Précédent</button>
+                        <button onclick="navigateToChapter(3)">Suivant : Expressions JavaScript</button>
+                    </div>
+                </div>
+                
+                <!-- Chapitre 3 -->
+                <div class="chapter" id="chapter-3">
+                    <div class="chapter-header">
+                        <h2 class="chapter-title">Chapitre 3: Expressions JavaScript</h2>
+                        <p class="chapter-description">Découvrez comment intégrer des expressions JavaScript dans votre JSX.</p>
+                    </div>
+
+                    <div class="concept-card">
+                        <h3>Utilisation des Accolades</h3>
+                        <p>En JSX, vous pouvez inclure n'importe quelle expression JavaScript valide entre accolades {}.</p>
+                        <div class="code-block">
+                            <span class="keyword">const</span> name = <span class="string">'John'</span>;
+                            <span class="keyword">const</span> age = 25;
+                            
+                            <span class="keyword">const</span> element = (
+                            &nbsp;&nbsp;&lt;<span class="tag">div</span>&gt;
+                            &nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="tag">h1</span>&gt;Bonjour {name}&lt;/<span class="tag">h1</span>&gt;
+                            &nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="tag">p</span>&gt;Vous avez {age} ans&lt;/<span class="tag">p</span>&gt;
+                            &nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="tag">p</span>&gt;2 + 2 = {2 + 2}&lt;/<span class="tag">p</span>&gt;
+                            &nbsp;&nbsp;&lt;/<span class="tag">div</span>&gt;
+                            );
+                        </div>
+                    </div>
+
+                    <div class="navigation">
+                        <button class="btn-secondary" onclick="navigateToChapter(2)">Précédent</button>
+                        <button onclick="navigateToChapter(4)">Suivant : Attributs et Styles</button>
+                    </div>
+                </div>
+
+                <!-- Chapitre 4 -->
+                <div class="chapter" id="chapter-4">
+                    <div class="chapter-header">
+                        <h2 class="chapter-title">Chapitre 4: Attributs et Styles</h2>
+                        <p class="chapter-description">Apprenez à gérer les attributs et les styles en JSX.</p>
+                    </div>
+
+                    <div class="concept-card">
+                        <h3>Attributs en JSX</h3>
+                        <p>Les attributs en JSX utilisent la convention camelCase et certains noms diffèrent du HTML.</p>
+                        <div class="code-block">
+                            <span class="comment">// HTML vs JSX</span>
+                            <span class="comment">// class → className</span>
+                            <span class="comment">// for → htmlFor</span>
+                            &lt;<span class="tag">div</span> <span class="attribute">className</span>=<span class="string">"container"</span>&gt;
+                            &nbsp;&nbsp;&lt;<span class="tag">label</span> <span class="attribute">htmlFor</span>=<span class="string">"name"</span>&gt;Nom :&lt;/<span class="tag">label</span>&gt;
+                            &nbsp;&nbsp;&lt;<span class="tag">input</span> <span class="attribute">id</span>=<span class="string">"name"</span> /&gt;
+                            &lt;/<span class="tag">div</span>&gt;
+                        </div>
+                    </div>
+
+                    <div class="navigation">
+                        <button class="btn-secondary" onclick="navigateToChapter(3)">Précédent</button>
+                        <button onclick="navigateToChapter(5)">Suivant : Rendu Conditionnel</button>
+                    </div>
+                </div>
+
+                <!-- Chapitre 5 -->
+                <div class="chapter" id="chapter-5">
+                    <div class="chapter-header">
+                        <h2 class="chapter-title">Chapitre 5: Rendu Conditionnel</h2>
+                        <p class="chapter-description">Découvrez comment rendre du contenu de manière conditionnelle en JSX.</p>
+                    </div>
+
+                    <div class="concept-card">
+                        <h3>Opérateurs Conditionnels</h3>
+                        <p>Utilisez les opérateurs && et ternaire pour le rendu conditionnel.</p>
+                        <div class="code-block">
+                            <span class="keyword">const</span> isLoggedIn = <span class="keyword">true</span>;
+                            
+                            <span class="keyword">return</span> (
+                            &nbsp;&nbsp;&lt;<span class="tag">div</span>&gt;
+                            &nbsp;&nbsp;&nbsp;&nbsp;{isLoggedIn && &lt;<span class="tag">h1</span>&gt;Bienvenue!&lt;/<span class="tag">h1</span>&gt;}
+                            &nbsp;&nbsp;&nbsp;&nbsp;{isLoggedIn ? (
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="tag">button</span>&gt;Déconnexion&lt;/<span class="tag">button</span>&gt;
+                            &nbsp;&nbsp;&nbsp;&nbsp;) : (
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="tag">button</span>&gt;Connexion&lt;/<span class="tag">button</span>&gt;
+                            &nbsp;&nbsp;&nbsp;&nbsp;)}
+                            &nbsp;&nbsp;&lt;/<span class="tag">div</span>&gt;
+                            );
+                        </div>
+                    </div>
+
+                    <div class="navigation">
+                        <button class="btn-secondary" onclick="navigateToChapter(4)">Précédent</button>
+                        <button onclick="navigateToChapter(6)">Suivant : Listes et Clés</button>
+                    </div>
+                </div>
+
+                <!-- Chapitre 6 -->
+                <div class="chapter" id="chapter-6">
+                    <div class="chapter-header">
+                        <h2 class="chapter-title">Chapitre 6: Listes et Clés</h2>
+                        <p class="chapter-description">Apprenez à travailler avec les listes et l'importance des clés en JSX.</p>
+                    </div>
+
+                    <div class="concept-card">
+                        <h3>Rendu de Listes</h3>
+                        <p>Utilisez map() pour rendre des listes d'éléments avec des clés uniques.</p>
+                        <div class="code-block">
+                            <span class="keyword">const</span> items = [
+                            &nbsp;&nbsp;{ id: 1, text: <span class="string">'Item 1'</span> },
+                            &nbsp;&nbsp;{ id: 2, text: <span class="string">'Item 2'</span> }
+                            ];
+                            
+                            <span class="keyword">return</span> (
+                            &nbsp;&nbsp;&lt;<span class="tag">ul</span>&gt;
+                            &nbsp;&nbsp;&nbsp;&nbsp;{items.map(item => (
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="tag">li</span> <span class="attribute">key</span>={item.id}&gt;
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{item.text}
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/<span class="tag">li</span>&gt;
+                            &nbsp;&nbsp;&nbsp;&nbsp;))}
+                            &nbsp;&nbsp;&lt;/<span class="tag">ul</span>&gt;
+                            );
+                        </div>
+                    </div>
+
+                    <div class="navigation">
+                        <button class="btn-secondary" onclick="navigateToChapter(5)">Précédent</button>
+                        <button onclick="navigateToChapter(7)">Suivant : Composants et Props</button>
+                    </div>
+                </div>
+
+                <!-- Chapitre 7 -->
+                <div class="chapter" id="chapter-7">
+                    <div class="chapter-header">
+                        <h2 class="chapter-title">Chapitre 7: Composants et Props</h2>
+                        <p class="chapter-description">Découvrez comment créer des composants réutilisables avec des props.</p>
+                    </div>
+
+                    <div class="concept-card">
+                        <h3>Création de Composants</h3>
+                        <p>Les composants sont des fonctions qui retournent du JSX et acceptent des props.</p>
+                        <div class="code-block">
+                            <span class="keyword">function</span> <span class="function">Greeting</span>({ name, age }) {
+                            &nbsp;&nbsp;<span class="keyword">return</span> (
+                            &nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="tag">div</span>&gt;
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="tag">h1</span>&gt;Bonjour {name}&lt;/<span class="tag">h1</span>&gt;
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="tag">p</span>&gt;Vous avez {age} ans&lt;/<span class="tag">p</span>&gt;
+                            &nbsp;&nbsp;&nbsp;&nbsp;&lt;/<span class="tag">div</span>&gt;
+                            &nbsp;&nbsp;);
+                            }
+                        </div>
+                    </div>
+
+                    <div class="navigation">
+                        <button class="btn-secondary" onclick="navigateToChapter(6)">Précédent</button>
+                        <button onclick="navigateToChapter(8)">Suivant : Bonnes Pratiques</button>
+                    </div>
+                </div>
+
+                <!-- Chapitre 8 -->
+                <div class="chapter" id="chapter-8">
+                    <div class="chapter-header">
+                        <h2 class="chapter-title">Chapitre 8: Bonnes Pratiques</h2>
+                        <p class="chapter-description">Apprenez les meilleures pratiques pour écrire du JSX propre et maintenable.</p>
+                    </div>
+
+                    <div class="concept-card">
+                        <h3>Conventions et Conseils</h3>
+                        <p>Suivez ces bonnes pratiques pour un code JSX de qualité.</p>
+                        <ul style="list-style-type: disc; margin-left: 20px;">
+                            <li>Utilisez des noms de composants en PascalCase</li>
+                            <li>Gardez vos composants petits et focalisés</li>
+                            <li>Utilisez des fragments pour éviter les divs inutiles</li>
+                            <li>Commentez votre code de manière appropriée</li>
+                        </ul>
+                    </div>
+
+                    <div class="navigation">
+                        <button class="btn-secondary" onclick="navigateToChapter(7)">Précédent</button>
+                        <button disabled>Fin du Cours</button>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        
+        <footer>
+            <p>🎯 Vous avez complété le cours JSX ! Continuez à pratiquer pour maîtriser ces concepts.</p>
+        </footer>
+    </div>
+
+    <script type="text/babel">
+        // Gestion de la navigation entre chapitres
+        function navigateToChapter(chapterNumber) {
+            console.log('Navigation vers le chapitre:', chapterNumber);
+            
+            try {
+                // Masquer tous les chapitres
+                document.querySelectorAll('.chapter').forEach(chapter => {
+                    chapter.style.display = 'none';
+                    chapter.classList.remove('active');
+                });
+                
+                // Désactiver tous les liens
+                document.querySelectorAll('.chapter-link').forEach(link => {
+                    link.classList.remove('active');
+                });
+                
+                // Afficher le chapitre sélectionné
+                const selectedChapter = document.getElementById(`chapter-${chapterNumber}`);
+                if (selectedChapter) {
+                    selectedChapter.style.display = 'block';
+                    selectedChapter.classList.add('active');
+                } else {
+                    console.error('Chapitre non trouvé:', chapterNumber);
+                }
+                
+                // Activer le lien correspondant
+                const selectedLink = document.querySelector(`.chapter-link[data-chapter="${chapterNumber}"]`);
+                if (selectedLink) {
+                    selectedLink.classList.add('active');
+                } else {
+                    console.error('Lien de chapitre non trouvé:', chapterNumber);
+                }
+                
+                // Mettre à jour la progression
+                updateProgress(chapterNumber);
+                
+                // Faire défiler vers le haut du contenu
+                const mainContent = document.querySelector('.main-content');
+                if (mainContent) {
+                    mainContent.scrollTop = 0;
+                }
+            } catch (error) {
+                console.error('Erreur lors de la navigation:', error);
+            }
+        }
+        
+        // Mettre à jour la barre de progression
+        function updateProgress(currentChapter) {
+            const totalChapters = 8;
+            const progress = (currentChapter / totalChapters) * 100;
+            
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+            document.getElementById('progress-text').textContent = `${Math.round(progress)}%`;
+        }
+        
+        // Démonstrations interactives
+        function showTransformation() {
+            const demo = document.getElementById('transformation-demo');
+            
+            const jsxExample = (
+                <div>
+                    <h3>Transformation JSX → JavaScript</h3>
+                    <div style={{display: 'flex', gap: '20px', marginTop: '20px'}}>
+                        <div style={{flex: 1, padding: '15px', background: '#f8f9fa', borderRadius: '8px'}}>
+                            <h4>JSX (ce que vous écrivez) :</h4>
+                            <pre>{`const element = (
+  <div className="container">
+    <h1>Bonjour</h1>
+    <p>Mon premier JSX</p>
+  </div>
+);`}</pre>
+                        </div>
+                        <div style={{flex: 1, padding: '15px', background: '#2d2d2d', color: 'white', borderRadius: '8px'}}>
+                            <h4>JavaScript (ce qui est généré) :</h4>
+                            <pre>{`const element = React.createElement(
+  'div',
+  { className: 'container' },
+  React.createElement('h1', null, 'Bonjour'),
+  React.createElement('p', null, 'Mon premier JSX')
+);`}</pre>
+                        </div>
+                    </div>
+                    <p style={{marginTop: '20px', fontStyle: 'italic'}}>
+                        Le compilateur Babel transforme automatiquement votre JSX en appels React.createElement()
+                    </p>
+                </div>
+            );
+            
+            ReactDOM.render(jsxExample, demo);
+        }
+        
+        function showProfileCard() {
+            const demo = document.getElementById('syntax-demo');
+            
+            const ProfileCard = () => {
+                return (
+                    <div style={{
+                        border: '2px solid #4361ee',
+                        borderRadius: '10px',
+                        padding: '20px',
+                        maxWidth: '300px',
+                        textAlign: 'center',
+                        background: 'white'
+                    }}>
+                        <img 
+                            src="https://via.placeholder.com/100x100/4361ee/white?text=JS" 
+                            alt="Profil"
+                            style={{borderRadius: '50%', marginBottom: '15px'}}
+                        />
+                        <h2 style={{color: '#3a0ca3', margin: '10px 0'}}>Jean Dupont</h2>
+                        <p style={{color: '#666', marginBottom: '15px'}}>Développeur React</p>
+                        <div style={{display: 'flex', justifyContent: 'space-around'}}>
+                            <span>📧 Email</span>
+                            <span>🔗 LinkedIn</span>
+                            <span>🐙 GitHub</span>
+                        </div>
+                    </div>
+                );
+            };
+            
+            ReactDOM.render(<ProfileCard />, demo);
+        }
+        
+        function tryYourself() {
+            const demo = document.getElementById('syntax-demo');
+            
+            const exercise = (
+                <div>
+                    <h3>À vous de jouer !</h3>
+                    <p>Créez un composant qui affiche :</p>
+                    <ul style={{textAlign: 'left', margin: '15px 0'}}>
+                        <li>Un titre avec votre nom</li>
+                        <li>Une image de profil</li>
+                        <li>Une description</li>
+                        <li>Des liens sociaux</li>
+                    </ul>
+                    <div style={{background: '#fff9c4', padding: '15px', borderRadius: '8px', marginTop: '15px'}}>
+                        <strong>Rappel des règles :</strong>
+                        <ul style={{marginTop: '10px'}}>
+                            <li>Un seul élément parent</li>
+                            <li>Toutes les balises fermées</li>
+                            <li>Utilisez className au lieu de class</li>
+                        </ul>
+                    </div>
+                </div>
+            );
+            
+            ReactDOM.render(exercise, demo);
+        }
+        
+        // Initialisation
+        // Attendre que le DOM soit chargé et que React soit disponible
+        window.addEventListener('load', function() {
+            console.log('Page chargée, initialisation...');
+            
+            try {
+                // Masquer tous les chapitres sauf le premier
+                document.querySelectorAll('.chapter').forEach(chapter => {
+                    chapter.style.display = 'none';
+                });
+                
+                // Afficher le premier chapitre
+                const firstChapter = document.getElementById('chapter-1');
+                if (firstChapter) {
+                    firstChapter.style.display = 'block';
+                    firstChapter.classList.add('active');
+                }
+                
+                // Initialiser la progression
+                updateProgress(1);
+                
+                // Gestion des clics sur les liens de chapitres
+                document.querySelectorAll('.chapter-link').forEach(link => {
+                    link.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        console.log('Clic sur le lien de chapitre');
+                        const chapterNumber = this.getAttribute('data-chapter');
+                        if (chapterNumber) {
+                            navigateToChapter(parseInt(chapterNumber));
+                        }
+                    });
+                });
+                
+                // Activer le premier lien
+                const firstLink = document.querySelector('.chapter-link[data-chapter="1"]');
+                if (firstLink) {
+                    firstLink.classList.add('active');
+                }
+                
+                console.log('Initialisation terminée');
+            } catch (error) {
+                console.error('Erreur lors de l\'initialisation:', error);
+            }
+        });
+    </script>
+</body>
+</html>
